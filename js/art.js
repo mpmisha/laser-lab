@@ -6,10 +6,6 @@ const definitions = `<defs>
     <stop stop-color="#fff6b7"/><stop offset=".37" stop-color="#ffce57"/>
     <stop offset=".78" stop-color="#e88528"/><stop offset="1" stop-color="#ffbd4d"/>
   </linearGradient>
-  <linearGradient id="glass" x2="0" y2="1">
-    <stop stop-color="white"/><stop offset=".48" stop-color="#96f3ff"/>
-    <stop offset=".52" stop-color="#48badd"/><stop offset="1" stop-color="#208fb4"/>
-  </linearGradient>
   <linearGradient id="ruby" x2="0" y2="1">
     <stop stop-color="#ffb074"/><stop offset=".4" stop-color="#ff694e"/><stop offset="1" stop-color="#bd362c"/>
   </linearGradient>
@@ -25,7 +21,7 @@ const definitions = `<defs>
 </defs>`;
 
 function emitter(tile) {
-  return `<g transform="rotate(${'>v<^'.indexOf(tile)*90})" stroke="#492520" stroke-width="4">
+  return `<g class="emitter" transform="rotate(${'>v<^'.indexOf(tile)*90})" stroke="#492520" stroke-width="4">
     <rect x="-39" y="-24" width="57" height="57" rx="16" fill="#722e22"/>
     <rect x="-39" y="-30" width="58" height="56" rx="16" fill="url(#ruby)"/>
     <path d="M-29-21H4" stroke="#ffdfaa" stroke-width="5"/>
@@ -39,24 +35,26 @@ function emitter(tile) {
   </g>`;
 }
 
-function dial(split, down, departures) {
-  const face = split ? '#ad83f0' : '#4ec6bc';
-  return `<circle cy="5" r="40" stroke="#351f1b" stroke-width="4" fill="${split?'#694497':'#16686e'}"/>
-    <circle r="40" fill="${face}" stroke="#39251e" stroke-width="4"/>
-    <path d="M-34-11A36 36 0 0 1 30-20" stroke="white" opacity=".64" stroke-width="4" fill="none"/>
-    <circle r="29" stroke="#fff5c4" stroke-width="2" fill="${split?'#533677':'#154452'}"/>
-    <g transform="rotate(${down?45:-45})">
-      <rect x="-39" y="-9" width="78" height="22" rx="6" fill="#251c24"/>
-      <rect x="-38" y="-11" width="76" height="20" rx="5" fill="url(#glass)" stroke="#34241f" stroke-width="3"/>
-      <path d="M-26 6-18-8H-6L-14 6ZM-10 6-2-8H2L-6 6Z" fill="white" opacity=".86"/>
-      <path d="M-35-7V6M35-7V6" stroke="#ffc04a" stroke-width="6"/>
-      ${split?'<path d="M-7-8H7V7H-7Z" stroke="#4f306a" stroke-width="3" fill="#e3aeff"/>':''}
+// Matching open doorways, with no directional arrow: either gate can be the exit.
+function gate() {
+  return `<g class="gate" stroke-linejoin="round">
+    <path d="M-37 34V-7Q-37-41 0-41T37-7V34Z" fill="#112e37" stroke="#40201b" stroke-width="7"/>
+    <path d="M-30 31V-7Q-30-34 0-34T30-7V31" fill="none" stroke="url(#brass)" stroke-width="14"/>
+    <path d="M-15 26V-5Q-15-19 0-19T15-5V26" fill="none" stroke="#74fff1" stroke-width="6"/>
+    <path d="M-11-42H11L7-25H-7Z M-40 23H-20V36H-40Z M20 23H40V36H20Z"
+      stroke="#542e1e" stroke-width="3" fill="url(#brass)"/>
+  </g>`;
+}
+
+function mirror(split, down, departures) {
+  return `<g transform="rotate(${down?45:-45})">
+      <path d="M-43 0H43" stroke="${split?'#492966':'#103639'}" stroke-width="${split?20:14}"/>
+      <path d="M-43 0H43" stroke="${split?'#cd95ff':'#c6fbff'}" stroke-width="${split?14:9}"/>
     </g>
     ${split ? departures.map(({dx,dy}) => `
       <g transform="rotate(${Math.atan2(dy,dx)*180/Math.PI})">
         <path d="M5-3H19V-9L31 0 19 9V3H5Z" stroke="#492966" stroke-width="2" fill="white"/>
-      </g>`).join('') : ''}
-    <use href="#spark" x="29" y="-25" fill="white"/>`;
+      </g>`).join('') : ''}`;
 }
 
 function lens(tile, lit) {
@@ -108,11 +106,14 @@ export function draw(svg, level, mask, result, tapped) {
       board += `<use href="#peg" transform="${place}"/>`;
       return;
     }
-    const departures = result.lines.filter(line => line.x + line.y*n === at);
-    const piece = at === level.source ? emitter(tile)
-      : /[mMsS]/.test(tile) ? dial(/[sS]/.test(tile),falling(level, at, mask),departures)
+    const turns = /[mMsS]/.test(tile);
+    const departures = /[sS]/.test(tile) ? result.lines.filter(line => line.x + line.y*n === at) : [];
+    const piece = '>v<^'.includes(tile) ? emitter(tile)
+      : tile === 'P' ? gate()
+      : turns ? mirror(/[sS]/.test(tile),falling(level, at, mask),departures)
       : lens(tile,result.lit.has(at));
-    toys += `<g transform="${place}"><ellipse cy="10" rx="42" ry="37" fill="#031919" opacity=".37"/>
+    const shadow = turns ? '' : '<ellipse cy="10" rx="42" ry="37" fill="#031919" opacity=".37"/>';
+    toys += `<g transform="${place}">${shadow}
       <g class="${at === tapped?'seat':''}">${piece}</g></g>`;
   });
   svg.innerHTML = `${definitions}<g stroke-linecap="round" stroke-linejoin="round">${board}${rays(result.lines)}${toys}</g>`;

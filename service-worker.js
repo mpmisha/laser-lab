@@ -1,5 +1,5 @@
 const prefix = 'laser-lab-v';
-const current = prefix + '2';
+const current = prefix + '6';
 const shell = [
   './','./index.html','./styles.css','./manifest.webmanifest','./grain.svg',
   './icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png',

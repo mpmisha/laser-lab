@@ -17,13 +17,13 @@
 <body>
   <main>
     <header>
-      <button id="levels" data-label="levels"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ed7550" d="M2 2h8v8H2zM14 14h8v8h-8z"/><path fill="#56c6ae" d="M14 2h8v8h-8zM2 14h8v8H2z"/></svg></button>
+      <button id="levels" data-label="levels" aria-haspopup="dialog" aria-controls="picker"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ed7550" d="M2 2h8v8H2zM14 14h8v8h-8z"/><path fill="#56c6ae" d="M14 2h8v8h-8zM2 14h8v8H2z"/></svg></button>
       <h1 data-text="title"></h1>
       <button id="gear" data-label="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#6dc6d3" d="M9 2h6l.5 3 2 1 3-1 2 5-2.5 2v1l2 2-2.5 5-3-1-1.5 1-.5 2h-5L9 20l-2-1-3 1-2-5 2-2v-2L2 9l2-4 3 1 2-1z"/><circle cx="12" cy="12" r="3.6" fill="#fff2ce"/></svg></button>
     </header>
     <section class="case">
       <div class="meter">
-        <button id="stage"></button>
+        <button id="stage" aria-haspopup="dialog" aria-controls="picker"></button>
         <div id="count" role="status"></div>
       </div>
       <div id="board" dir="ltr" role="group" data-label="board">
@@ -39,6 +39,13 @@
       <button id="next" hidden></button>
     </nav>
   </main>
+  <dialog id="success" aria-labelledby="successTitle" aria-describedby="successMessage">
+    <div class="star" aria-hidden="true">★</div>
+    <h2 id="successTitle" data-text="complete" tabindex="-1" autofocus></h2>
+    <p id="successMessage"></p>
+    <button id="advance"></button>
+    <button id="viewSolution" data-text="view"></button>
+  </dialog>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle" data-text="settings"></h2>
     <button role="switch" id="sound" data-text="sound"></button>
@@ -48,8 +55,13 @@
     <button class="close" data-text="close"></button>
   </dialog>
   <dialog id="picker" aria-labelledby="levelsTitle">
-    <h2 id="levelsTitle" data-text="levels"></h2>
-    <div id="choices"></div>
+    <div class="picker-header">
+      <h2 id="levelsTitle" data-text="levels"></h2>
+      <span id="progress" role="img" dir="ltr"></span>
+    </div>
+    <div id="sizes" role="group" data-label="size"></div>
+    <div id="range" role="status"><span data-text="levels"></span> <bdi dir="ltr"></bdi></div>
+    <div id="choices" role="group" aria-labelledby="range"></div>
     <button class="close" data-text="close"></button>
   </dialog>
   <script type="module" src="./js/main.js"></script>
